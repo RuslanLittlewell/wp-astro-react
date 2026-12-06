@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import React, { FC, useMemo } from "react";
+import { CogIcon, FuelIcon, GaugeIcon, ChevronDown } from "lucide-react";
 
 import { z } from "zod";
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
@@ -30,8 +31,14 @@ interface Prices {
   more_month: string | number;
 }
 
+interface CarInfo {
+  engine?: string;
+  fuel_consumption?: string;
+  transmission?: string;
+}
+
 interface Props {
-  fields: { prices: Prices };
+  fields: { prices: Prices; car?: { car_info?: CarInfo } };
   className?: string;
   carName?: string;
   handleClose: () => void;
@@ -52,6 +59,7 @@ export const QuickOrder: FC<Props> = ({
   handleClose,
 }) => {
   const { prices } = fields;
+  const carInfo = fields.car?.car_info;
   const { openWith } = useResultModalStore();
 
   const toNum = (v: string | number | undefined): number => {
@@ -73,7 +81,8 @@ export const QuickOrder: FC<Props> = ({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { rentalPeriod: 1, username: "", userphone: "" },
-    mode: "onChange",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const rentalPeriod = form.watch("rentalPeriod");
@@ -87,6 +96,45 @@ export const QuickOrder: FC<Props> = ({
       return { key: "more_than_week", label: "3–10 суток" };
     return { key: "one_day", label: "1–2 суток" };
   }, [rentalPeriod]);
+
+  const TIERS: { key: TierKey; label: string }[] = [
+    { key: "one_day", label: "1–2 суток" },
+    { key: "more_than_week", label: "3–10 суток" },
+    { key: "almost_month", label: "11–29 суток" },
+    { key: "more_month", label: "30+ суток" },
+  ];
+
+  const withUnit = (v: string | number | undefined, unit: string) => {
+    if (v == null || v === "" || v === 0 || v === "0") return null;
+    return /^[\d\s.,]+$/.test(String(v)) ? `${v} ${unit}` : String(v);
+  };
+  const pledge = withUnit(prices.pledge, "BYN");
+  const overrun = withUnit(prices.overrun, "BYN/км");
+
+  const tariffList = (
+    <ul className="text-sm text-denim-900 divide-y divide-denim-900/10">
+      {TIERS.map((t) => {
+        const price = toNum(prices[t.key]);
+        const active = t.key === tier.key;
+        return (
+          <li
+            key={t.key}
+            className={cn(
+              "flex justify-between py-1.5 px-2 rounded-md",
+              active && "bg-denim-300/25 font-semibold"
+            )}
+          >
+            <span>{t.label}</span>
+            <span>
+              {t.key === "more_month" || !price
+                ? "индивидуально"
+                : `${price} BYN/сутки`}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   const daily = toNum(prices[tier.key]);
   const isIndividual = tier.key === "more_month";
@@ -123,7 +171,7 @@ export const QuickOrder: FC<Props> = ({
   return (
     <div
       className={cn(
-        "bg-denim-700/40 border border-white/20 rounded-2xl p-3 shadow-lg backdrop-blur-md",
+        "bg-denim-700/40 border border-white/20 rounded-2xl p-4 shadow-lg backdrop-blur-md",
         className
       )}
     >
@@ -135,7 +183,7 @@ export const QuickOrder: FC<Props> = ({
               "Быстрый заказ аренды конкретного автомобиля в Бресте (Car1.by): имя, телефон и срок аренды в сутках. Менеджер свяжется с клиентом.",
           }}
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-2 lg:space-y-3"
+          className="flex flex-col flex-1 gap-3 lg:gap-4"
         >
           {/* Инфо */}
           {/* <div className="flex gap-2">
@@ -154,10 +202,10 @@ export const QuickOrder: FC<Props> = ({
                   <Input
                     {...field}
                     placeholder="Иван"
-                    className="bg-denim-100 px-4 py-3 text-base lg:text-xl text-denim-800"
+                    className="bg-denim-100 px-4 py-3 lg:py-2 text-base lg:text-base text-denim-800"
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage className="static block mt-1" />
               </FormItem>
             )}
           />
@@ -181,7 +229,7 @@ export const QuickOrder: FC<Props> = ({
                         initOptions={{
                           initialCountry: "by",
                           containerClass:
-                            "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 bg-denim-100 px-4 py-3 text-base lg:text-xl text-denim-800",
+                            "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 bg-denim-100 px-4 py-3 lg:py-2 text-base lg:text-base text-denim-800",
                           nationalMode: false,
                           separateDialCode: true,
                           countrySearch: false, // поле поиска без name ломает валидацию схемы WebMCP
@@ -192,7 +240,7 @@ export const QuickOrder: FC<Props> = ({
                     )}
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage className="static block mt-1" />
               </FormItem>
             )}
           />
@@ -206,18 +254,40 @@ export const QuickOrder: FC<Props> = ({
                 <FormLabel className="text-denim-400 lg:text-sm">
                   Количество суток аренды
                 </FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    min={1}
-                    {...field}
-                    onChange={(e) =>
-                      field.onChange(e.currentTarget.valueAsNumber)
-                    }
-                    className="number-input-orange bg-denim-100 px-4 py-3 text-base lg:text-xl text-denim-800"
-                  />
-                </FormControl>
-                <FormMessage />
+                <div className="flex items-stretch gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Меньше суток"
+                    className="h-auto w-14 rounded-xl bg-denim-100 text-2xl lg:text-xl text-denim-800 border-input"
+                    disabled={!(field.value > 1)}
+                    onClick={() => field.onChange(Math.max(1, (field.value || 1) - 1))}
+                  >
+                    −
+                  </Button>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      {...field}
+                      onChange={(e) =>
+                        field.onChange(e.currentTarget.valueAsNumber)
+                      }
+                      className="number-input-orange flex-1 text-center bg-denim-100 px-4 py-3 lg:py-2 text-base lg:text-base text-denim-800"
+                    />
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Больше суток"
+                    className="h-auto w-14 rounded-xl bg-denim-100 text-2xl lg:text-xl text-denim-800 border-input"
+                    onClick={() => field.onChange((Number.isFinite(field.value) ? field.value : 0) + 1)}
+                  >
+                    +
+                  </Button>
+                </div>
+                <FormMessage className="static block mt-1" />
               </FormItem>
             )}
           />
@@ -240,25 +310,89 @@ export const QuickOrder: FC<Props> = ({
           <div className="h-px bg-neutral-800" />
 
           {/* Итого */}
-          <div className="mb-2">
-            <div className="text-denim-900 text-xs flex justify-between lg:text-sm">Итого: <span>Тариф: {tier.label}</span></div>
-            <div className="text-md lg:text-3xl text-end font-semibold">
-              {isIndividual
-                ? "Индивидуальный расчет"
-                : formatBYN(totalWithPledge)}
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-denim-900 text-sm lg:text-base">Итого:</span>
+              <span className="text-xl lg:text-2xl text-end font-semibold">
+                {isIndividual
+                  ? "Индивидуальный расчет"
+                  : formatBYN(totalWithPledge)}
+              </span>
+            </div>
+            <div className="text-xs lg:text-sm text-denim-900/70">
+              Тариф: {tier.label}
             </div>
           </div>
 
+          {/* Тарифы */}
+          <div className="hidden md:block">
+            <div className="text-denim-400 text-sm mb-1">Тарифы</div>
+            {tariffList}
+          </div>
+          <details className="md:hidden group/tariffs">
+            <summary className="flex items-center justify-between cursor-pointer list-none text-denim-400 text-sm">
+              Все тарифы
+              <ChevronDown className="size-4 transition-transform group-open/tariffs:rotate-180" />
+            </summary>
+            <div className="mt-1">{tariffList}</div>
+          </details>
+
+          {/* Условия */}
+          {(pledge || overrun) && (
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              {pledge && (
+                <div className="rounded-xl bg-denim-100 px-3 py-2">
+                  <div className="text-denim-400 text-xs">Залог</div>
+                  <div className="text-denim-900 font-semibold">{pledge}</div>
+                </div>
+              )}
+              {overrun && (
+                <div className="rounded-xl bg-denim-100 px-3 py-2">
+                  <div className="text-denim-400 text-xs">Перепробег</div>
+                  <div className="text-denim-900 font-semibold">{overrun}</div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Характеристики */}
+          {(carInfo?.engine ||
+            carInfo?.fuel_consumption ||
+            carInfo?.transmission) && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-denim-900">
+              {carInfo?.engine && (
+                <span className="flex items-center gap-1">
+                  <GaugeIcon className="size-4" />
+                  {carInfo.engine}
+                </span>
+              )}
+              {carInfo?.fuel_consumption && (
+                <span className="flex items-center gap-1">
+                  <FuelIcon className="size-4" />
+                  {carInfo.fuel_consumption}
+                </span>
+              )}
+              {carInfo?.transmission && (
+                <span className="flex items-center gap-1">
+                  <CogIcon className="size-4" />
+                  {carInfo.transmission}
+                </span>
+              )}
+            </div>
+          )}
+
+          <div className="mt-auto sticky bottom-0 -mx-1 px-1 pt-1">
           <Button
             type="submit"
             className="w-full rounded-xl bg-denim-300 hover:bg-denim-300/80"
-            size="md"
+            size="lg"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting
               ? "Отправляем..."
               : "Оставить заявку на аренду"}
           </Button>
+          </div>
         </form>
       </Form>
     </div>

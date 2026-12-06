@@ -2,6 +2,7 @@
 import MobileMenu from "@/components/Shared/MobileMenu";
 import { DesctopMenu } from "@/components/Shared/DesctopMenu";
 import { MapPin, ClockAlert } from "lucide-astro";
+import { HeaderCallButton } from "@/components/Shared/HeaderCallButton";
 import { SocialLinks } from "@/components/Shared/SocialLinks";
 
 const { links, data } = Astro.props;
@@ -13,8 +14,8 @@ const { links, data } = Astro.props;
   transition-all duration-300 ease-in-out
   shadow-md rounded-xl [.scrolled_&]:bg-gray-800/90"
 >
-  <div class="flex w-full justify-between items-center">
-    <div class="flex gap-10 items-center">
+  <div class="flex w-full justify-between items-center gap-3">
+    <div class="flex gap-3 md:gap-10 items-center min-w-0">
       <a href="/" aria-label="Car1.by"
         ><img
           alt="logo"
@@ -24,6 +25,15 @@ const { links, data } = Astro.props;
           class="h-[32px] !object-contain"
         /></a
       >
+      <a
+        href="https://yandex.by/maps/?rtext=~52.109929,23.716485&rtt=auto&z=17"
+        target="_blank"
+        rel="noopener"
+        aria-label="Построить маршрут"
+        class="md:hidden flex gap-1 items-center text-[10px] leading-tight text-white min-w-0"
+      >
+        <MapPin size="11" class="shrink-0" /><span class="line-clamp-2">{data.address}</span>
+      </a>
       <div class="hidden md:flex flex-col">
         <a
           href={`tel:${data.phone}`}
@@ -39,8 +49,11 @@ const { links, data } = Astro.props;
       </div>
       <SocialLinks {data} className="hidden md:flex" />
     </div>
-    <DesctopMenu {links} client:load />
-    <div class="flex gap-3 items-center md:hidden">
+    <div class="hidden md:flex items-center gap-4">
+      <DesctopMenu {links} client:load />
+      <HeaderCallButton client:load />
+    </div>
+    <div class="flex gap-3 items-center md:hidden shrink-0">
       <a href={`tel:${data.phone}`} aria-label="Телефон">
         <svg
           xmlns="http://www.w3.org/2000/svg"

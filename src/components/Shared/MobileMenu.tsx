@@ -61,10 +61,15 @@ export default function MobileMenu({ links, acf }: Props) {
               >
                 <Phone size="14"/> {acf.phone}
               </a>
-              <p className="text-xs text-white flex gap-2 items-center">
+              <a
+                href="https://yandex.by/maps/?rtext=~52.109929,23.716485&rtt=auto&z=17"
+                target="_blank"
+                rel="noopener"
+                className="text-xs text-white flex gap-2 items-center"
+              >
                 <MapPin size="14" />
                 {acf.address}
-              </p>
+              </a>
               <p className="text-xs text-white flex gap-2 items-center">
                 <ClockAlert size="14" />
                 {acf.work_time}
