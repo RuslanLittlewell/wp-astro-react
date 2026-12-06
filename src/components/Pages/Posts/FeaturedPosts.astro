@@ -30,7 +30,7 @@ const { featured, slugOf, imgOf, fmt, highlights } = Astro.props;
       aria-hidden="true"
     >
     </div>
-    <div class="absolute inset-x-0 bottom-0 p-6 md:p-8 z-20">
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 p-6 md:p-8 z-20">
       <time datetime={featured.date} class="mb-2 block text-sm text-white/80"
         >{fmt(featured.date)}</time
       >
@@ -68,7 +68,7 @@ const { featured, slugOf, imgOf, fmt, highlights } = Astro.props;
               h-10 md:h-52 bg-gradient-to-t from-black/80 via-black/40 to-transparent"
             aria-hidden="true"
           />
-          <div class="absolute inset-x-0 bottom-0 p-5 z-20">
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 p-5 z-20">
             <time datetime={p.date} class="mb-1 block text-xs text-white/80">
               {fmt(p.date)}
             </time>

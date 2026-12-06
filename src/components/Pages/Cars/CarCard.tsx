@@ -82,7 +82,7 @@ export const CarCard: React.FC<Props> = ({ car, cover }) => {
           className="relative w-full h-full object-cover group-hover:scale-125 transition-all ease-in-out duration-300"
         />
 
-        <div className="transition-padding ease-in-out duration-500 text-denim-100 absolute top-0 left-0 w-full bg-gradient-to-b from-black/70 to-transparent p-4 pb-8 group-hover:pb-40">
+        <div className="transition-padding ease-in-out duration-500 text-denim-100 absolute top-0 left-0 w-full bg-gradient-to-b from-black/80 to-transparent p-4 pb-12 md:pb-8 group-hover:pb-40">
           <div>
             <h2 className="text-xl font-normal flex flex-col">
               {car.title.rendered}
@@ -98,19 +98,19 @@ export const CarCard: React.FC<Props> = ({ car, cover }) => {
           </div>
         </div>
 
-        <div className="flex gap-3 transition-opacity ease-in-out duration-300 absolute z-1 bottom-14 right-4 opacity-0 group-hover:opacity-100 group-hover:z-10">
-          <Button className="bg-denim-300 hover:bg-denim-300/80">
+        <div className="flex gap-2 md:gap-3 transition-opacity ease-in-out duration-300 absolute bottom-10 md:bottom-14 right-3 md:right-4 z-10 md:z-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-hover:z-10">
+          <Button className="bg-denim-300 hover:bg-denim-300/80 h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm">
             <a href={`/cars/${car.slug}/`}>Подробнее</a>
           </Button>
           <Button
-            className="bg-denim-300 hover:bg-denim-300/80"
+            className="bg-denim-300 hover:bg-denim-300/80 h-8 px-3 text-xs md:h-9 md:px-4 md:text-sm"
             onClick={handleOpenOrder}
           >
             Быстрый заказ
           </Button>
         </div>
 
-        <div className="transition-padding font-thin ease-in-out duration-500 text-denim-100 flex justify-end gap-3 absolute bottom-0 left-0 w-full bg-gradient-to-b to-black/70 from-transparent p-4 pt-8 group-hover:pt-40">
+        <div className="transition-padding font-thin ease-in-out duration-500 text-denim-100 flex justify-end gap-2 md:gap-3 text-sm md:text-base absolute bottom-0 left-0 w-full bg-gradient-to-b to-black/80 from-transparent p-3 md:p-4 pt-12 md:pt-8 group-hover:pt-40 [&_svg]:size-4 md:[&_svg]:size-6">
           {engine && (
             <span className="flex gap-1 items-center">
               <GaugeIcon />

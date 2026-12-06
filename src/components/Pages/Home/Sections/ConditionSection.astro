@@ -6,11 +6,18 @@ import { cn } from "@/lib/utils";
 import { wpFetch } from "@/lib/wp";
 
 const { acf } = await wpFetch("/acf/v3/options/options");
-const subCardClass = "flex flex-row-reverse items-center justify-end gap-6";
-const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
+const subCardClass =
+  "flex flex-row-reverse items-center justify-end gap-3 py-2 border-b border-gray-200 last:border-b-0";
+const cardClass =
+  "p-5 md:p-6 bg-white border border-gray-200 shadow-sm rounded-2xl flex flex-col";
+const titleClass =
+  "self-start text-lg md:text-xl tracking-tight font-semibold pb-3 mb-1 border-b border-gray-300";
+const textClass = "text-sm md:text-base leading-snug";
+const iconClass =
+  "flex-shrink-0 size-11 rounded-lg border-2 border-denim-300 grid place-items-center text-gray-800";
 ---
 
-<section class="py-10 lg:py-[75px]">
+<section class="py-10 lg:py-16">
   <Container >
     <SectionTitle title="Условия аренды" />
 
@@ -18,44 +25,44 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
       class="grid grid-cols-1 md:grid-cols-2 gap-5 text-gray-800/90 md:p-3 md:px-40 "
     >
       <div class={cardClass}>
-        <h3 class="text-lg md:text-2xl tracking-tight font-semibold h-[64px]">
+        <h3 class={titleClass}>
           {acf["2_block"]["2_block_title"]}
         </h3>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["1_block"].text}
           </p>
           <div
-            class="relative flex-shrink-0 size-16 rounded-full border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
-            <span class="text-2xl md:text-4xl font-semibold"
+            <span class="text-lg font-bold tracking-tight"
               >{acf["1_block"].number}</span
             >
           </div>
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["2_block"].text}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
-            <span class="text-xl font-bold">РБ</span>
+            <span class="text-base font-bold tracking-tight">РБ</span>
           </div>
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["2_block"].text_2}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
             <svg
               viewBox="0 0 24 24"
-              class="w-10 h-10"
+              class="size-5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
@@ -68,11 +75,11 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["2_block"].text_3}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +91,7 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              class="lucide lucide-wallet-icon lucide-wallet"
+              class="size-5"
               ><path
                 d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
               ></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
@@ -95,32 +102,32 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
       </div>
 
       <div class={cardClass}>
-        <h3 class="text-lg md:text-2xl tracking-tight font-semibold  h-[64px]">
+        <h3 class={titleClass}>
           {acf["3_block"]["3_block_title"]}
         </h3>
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["1_block"].text}
           </p>
           <div
-            class="relative flex-shrink-0 size-16 rounded-full border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
-            <span class="text-2xl md:text-4xl font-semibold"
+            <span class="text-lg font-bold tracking-tight"
               >{acf["1_block"].number}</span
             >
           </div>
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["3_block"].text}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
             <svg
               viewBox="0 0 24 24"
-              class="w-8 h-8"
+              class="size-5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
@@ -132,15 +139,15 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["2_block"].text_2}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
             <svg
               viewBox="0 0 24 24"
-              class="w-10 h-10"
+              class="size-5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
@@ -153,11 +160,11 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
         </div>
 
         <div class={subCardClass}>
-          <p class="text-base md:text-xl leading-snug">
+          <p class={textClass}>
             {acf["3_block"].text_3}
           </p>
           <div
-            class="min-w-16 h-16 md:h20 rounded-xl border-2 border-denim-300 grid place-items-center"
+            class={iconClass}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -169,7 +176,7 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
-              class="lucide lucide-wallet-icon lucide-wallet"
+              class="size-5"
               ><path
                 d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"
               ></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
@@ -180,11 +187,11 @@ const cardClass = "p-6 shadow-xl rounded-xl flex flex-col gap-4";
       </div>
 
       <div class={cn('md:col-span-2', cardClass)}>
-        <h3 class="text-lg md:text-2xl tracking-tight font-semibold  h-[64px]">
+        <h3 class={titleClass}>
           {acf["4_block"]["4_block_title"]}
         </h3>
         <div
-          class="text-base md:text-xl leading-snug space-y-4"
+          class="text-sm md:text-base leading-snug space-y-3 pt-3"
           set:html={acf["4_block"].terms_of_rental}
         />
       </div>

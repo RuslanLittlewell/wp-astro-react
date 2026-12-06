@@ -16,9 +16,9 @@ const { google } = Astro.props;
 const cardHeight = "h-[600px] lg:h-[min(640px,calc(100vh_-_250px))] lg:min-h-[460px]";
 ---
 
-<section class="py-10 lg:py-12 w-full" id="reviews">
+<section class="py-10 lg:py-16 w-full" id="reviews">
   <Container>
-    <SectionTitle title="Отзывы наших клиентов" class="lg:mt-0 lg:mb-8" />
+    <SectionTitle title="Отзывы наших клиентов" />
     <div class={cn("grid gap-5 mx-auto", google ? "lg:grid-cols-2" : "max-w-[760px]")}>
       <div class={cn("relative rounded-xl overflow-hidden border border-gray-200", cardHeight)}>
         <iframe
