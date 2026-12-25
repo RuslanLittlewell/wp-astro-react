@@ -26,7 +26,6 @@ function lw_google_reviews() {
     $details = $trustindex_pm_google->getPageDetails();
     $placeId = rawurlencode($details['id']);
 
-    // Скрытые в «My Reviews» и отзывы без текста (только оценка) не отдаём
     $reviews = array_filter($trustindex_pm_google->getReviews(), function ($r) {
         return !(int) $r->hidden && trim((string) $r->text) !== '';
     });
@@ -36,7 +35,6 @@ function lw_google_reviews() {
         return trim(html_entity_decode(wp_strip_all_tags($text), ENT_QUOTES | ENT_HTML5));
     };
 
-    // page-details содержит access_token — отдаём только публичные поля
     return [
         'name'           => (string) $details['name'],
         'rating'         => (float) $details['rating_score'],

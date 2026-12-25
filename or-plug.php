@@ -33,11 +33,11 @@ class LW_Manual_Frontend_Build {
 
     static function defaults() {
         return [
-            'workdir'   => '/opt/wp-astro-react',            // git-репозиторий
-            'deploy_to' => '/var/www/littlewell-app.work',   // веб-корень
+            'workdir'   => '/opt/wp-astro-react',
+            'deploy_to' => '/var/www/littlewell-app.work',
             'git_remote'=> 'origin',
-            'git_branch'=> 'master',                         // по требованию: master (fallback → main)
-            'repo_url'  => '',                               // опционально: если workdir пуст — склонируем
+            'git_branch'=> 'master',
+            'repo_url'  => '',
             'last_log'  => '',
             'last_pid'  => '',
         ];
@@ -50,7 +50,6 @@ class LW_Manual_Frontend_Build {
 
     static function sanitize_branch($b) {
         $b = trim($b);
-        // Разрешим безопасные символы в имени ветки
         if (!preg_match('~^[A-Za-z0-9._/\-]+$~', $b)) $b = 'master';
         return $b ?: 'master';
     }
@@ -85,7 +84,6 @@ class LW_Manual_Frontend_Build {
 
         $s = self::get_settings();
 
-        // Проверим git
         if (trim(shell_exec('command -v git || true')) === '') {
             wp_redirect(add_query_arg(['page'=>'lw-mfb','err'=>'nogit'], admin_url('admin.php'))); exit;
         }
@@ -108,21 +106,15 @@ class LW_Manual_Frontend_Build {
         $log = '/tmp/lw_mfb_'.date('Ymd_His').'.log';
         $log_q = escapeshellarg($log);
 
-        // Сценарий: подготовить git (clone если нужно) → fetch/pull → submodules → npm ci/install → astro build → rsync
         $cmds = [];
 	$cmds[] = 'export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"';
-	$cmds[] = 'export HOME="/var/lib/www-data"'; // <— добавили
+	$cmds[] = 'export HOME="/var/lib/www-data"';
         
-	// Безопасность git safe.directory для пользователя демона
-        //$cmds[] = "git config --global --add safe.directory $wq || true";
 
-        // Если .git нет и указан repo_url — клонируем
         $cmds[] = "[ -d $wq/.git ] || { [ -n $repo_url_q ] && git clone --depth 1 --branch $bq $repo_url_q $wq || true; }";
 
-        // Фетч и выбор ветки (fallback main→master)
         $cmds[] = "cd $wq";
         $cmds[] = "git fetch $rq --tags --prune || true";
-        // Если есть origin/<branch> — жёстко на неё; иначе пробуем main/master
         $cmds[] = "if git rev-parse --verify --quiet refs/remotes/$remote/$branch; then " .
                   "git checkout -B $bq $rq/$bq && git reset --hard $rq/$bq; " .
                   "elif git rev-parse --verify --quiet refs/remotes/$remote/main; then " .
@@ -131,15 +123,12 @@ class LW_Manual_Frontend_Build {
                   "git checkout -B master $rq/master && git reset --hard $rq/master; " .
                   "fi";
 
-        // Submodules (если есть)
         $cmds[] = "[ -f .gitmodules ] && git submodule sync --recursive && git submodule update --init --recursive --jobs 4 || true";
 
-        // Node/билд
         $cmds[] = "export PATH=\"/usr/local/bin:/usr/bin:/bin:\$PATH\"";
         $cmds[] = "[ -f package-lock.json ] && npm ci --silent || npm install --silent";
         $cmds[] = "npx astro build --silent";
 
-        // Деплой
         $cmds[] = "rsync -a --delete dist/ $dq";
 
         $cmdScript = implode("\n", $cmds);
@@ -207,7 +196,6 @@ class LW_Manual_Frontend_Build {
         echo '<p><button class="button button-primary button-large">Pull & Build & Deploy</button></p>';
         echo '</form>';
 
-        // Показ лога
         if (!empty($s['last_log']) && file_exists($s['last_log'])) {
             $pidInfo = $s['last_pid'] ? ' (PID '.esc_html($s['last_pid']).')' : '';
             echo '<h2>Лог'.$pidInfo.'</h2>';
@@ -219,7 +207,6 @@ class LW_Manual_Frontend_Build {
             echo '</pre>';
         }
 
-        // Текущий коммит (если есть)
         if (is_dir($s['workdir'].'/.git')) {
             $rev = @trim(shell_exec('cd '.escapeshellarg($s['workdir']).' && git log -1 --pretty="%h %s (%ci) by %an" 2>/dev/null'));
             if ($rev) echo '<p><em>Последний коммит:</em> '.esc_html($rev).'</p>';

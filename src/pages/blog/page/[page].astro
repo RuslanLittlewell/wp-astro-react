@@ -9,6 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import MainTitle from "@/components/Shared/MainTitle.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Container from "@/layouts/Container.astro";
 import { BLOG_PAGE_SIZE } from "@/lib/blogPagination";
@@ -83,7 +84,7 @@ const jsonLd = [
 
 <BaseLayout
   className="scrolled"
-  title={`Новости — страница ${pageNumber}`}
+  title={`Блог об аренде авто в Бресте — страница ${pageNumber} | Car1.by`}
   description="Cервис проката автомобилей Car1.by в Бресте — свежие новости и статьи"
   {jsonLd}
 >
@@ -103,6 +104,7 @@ const jsonLd = [
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
+    <MainTitle title={`Блог об аренде авто — страница ${pageNumber}`} />
     <div>
       <RegularPosts {slugOf} {imgOf} {fmt} {masonry} />
       <PostsPagination current={pageNumber} total={totalPages} />

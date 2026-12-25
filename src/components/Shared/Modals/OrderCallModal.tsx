@@ -102,7 +102,6 @@ export function CallbackModal() {
                   </FormItem>
                 )}
               />
-              {/* Телефон */}
               <FormField
                 name="userphone"
                 control={form.control}
@@ -125,7 +124,7 @@ export function CallbackModal() {
                                 "h-12 !flex items-center w-full rounded-xl border border-input shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm bg-denim-100 px-4 py-2 lg:py-2 text-sm lg:text-md text-denim-800",
                               nationalMode: false,
                               separateDialCode: true,
-                              countrySearch: false, // поле поиска без name ломает валидацию схемы WebMCP
+                              countrySearch: false,
                               loadUtils: () =>
                                 import("public/tel-utils.mjs" as any),
                             }}

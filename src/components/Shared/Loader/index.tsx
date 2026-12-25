@@ -1,22 +1,13 @@
 import React from "react";
 import clsx from "clsx";
 
-// Tailwind tips:
-// - Добавьте в globals.css классы анимации при желании или пользуйтесь встроенными animate-spin/animate-pulse
-// - Цвет берётся из currentColor, так что можно задавать через className, например text-primary
 
 export type LoaderProps = {
-  /** Размер индикатора */
   size?: "xs" | "sm" | "md" | "lg" | "xl";
-  /** Вариант отображения */
   variant?: "spinner" | "dots" | "bar";
-  /** Растягиваться на всю ширину родителя (для bar) */
   fullWidth?: boolean;
-  /** Полупрозрачный оверлей на всю страницу/контейнер */
   overlay?: boolean;
-  /** Доп. классы Tailwind */
   className?: string;
-  /** ARIA-лейбл */
   label?: string;
 };
 

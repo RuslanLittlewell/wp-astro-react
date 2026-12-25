@@ -147,11 +147,6 @@ export const RentalCalculatorCard: FC<Props> = ({
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-2 lg:space-y-3"
         >
-          {/* Инфо */}
-          {/* <div className="flex gap-2">
-            <FieldRow label="Тариф" value={isTransfer ? "Трансфер" : tier.label} />
-            <FieldRow label="Перепробег" value={String(prices.overrun)} />
-          </div> */}
           <FormField
             name="username"
             control={form.control}
@@ -171,7 +166,6 @@ export const RentalCalculatorCard: FC<Props> = ({
               </FormItem>
             )}
           />
-          {/* Телефон */}
           <FormField
             name="userphone"
             control={form.control}
@@ -194,7 +188,7 @@ export const RentalCalculatorCard: FC<Props> = ({
                             "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-base bg-denim-100 px-4 py-3 text-base lg:text-lg text-denim-800",
                           nationalMode: false,
                           separateDialCode: true,
-                          countrySearch: false, // поле поиска без name ломает валидацию схемы WebMCP
+                          countrySearch: false,
                           loadUtils: () =>
                             import("public/tel-utils.mjs" as any),
                         }}
@@ -207,7 +201,6 @@ export const RentalCalculatorCard: FC<Props> = ({
             )}
           />
 
-          {/* Дни */}
           {!isTransfer &&
           <FormField
             name="rentalPeriod"
@@ -233,7 +226,6 @@ export const RentalCalculatorCard: FC<Props> = ({
             )}
           />}
 
-          {/* Текущая ставка */}
           {!isTransfer && <div className="mb-2 text-xs lg:text-sm text-denim-300">
             {isIndividual ? (
               <span>
@@ -271,7 +263,6 @@ export const RentalCalculatorCard: FC<Props> = ({
               : "Оставить заявку на аренду"}
           </Button>
 
-          {/* Contacts */}
           <div className="grid grid-cols-3 gap-3 mb-1">
             <IconButton
               label="Позвонить"

@@ -37,8 +37,6 @@ export async function wpFetch(url: string) {
   return data
 }
 
-// Слаги опубликованных страниц WP (анонимный API отдаёт только publish).
-// Кэшируется на время сборки. Если WP недоступен — null (меню не фильтруем).
 let publishedSlugsPromise: Promise<Set<string> | null> | null = null;
 
 export function getPublishedPageSlugs(): Promise<Set<string> | null> {
@@ -72,8 +70,6 @@ export type GoogleReviews = {
   reviews: GoogleReview[];
 };
 
-// Отзывы из Trustindex на WP (google-reviews-plug.php). Если эндпоинт
-// недоступен или пуст — возвращаем null, блок не выводится, сборка не падает.
 export async function fetchGoogleReviews(): Promise<GoogleReviews | null> {
   try {
     const data = await wpFetch("/car1/v1/google-reviews");

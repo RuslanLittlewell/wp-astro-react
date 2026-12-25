@@ -22,7 +22,6 @@ export const CarSlider: FC<Props> = ({ images }) => {
       link.dataset.dynamicStyles = href;
       document.head.appendChild(link);
     };
-    // ensureStylesheet(splideCssUrl);
     ensureStylesheet(lightboxCssUrl);
   }, []);
 

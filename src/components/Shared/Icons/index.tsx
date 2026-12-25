@@ -1,4 +1,3 @@
-// Simple inline SVG icons to avoid external deps
 export function PhoneIcon({ className = "" }) {
   return (
     <svg
