@@ -25,6 +25,10 @@ import IntlTelInput from "intl-tel-input/react";
 import "intl-tel-input/styles";
 import { useResultModalStore } from "@/stores/resultModal";
 import { sendToCF7 } from "@/lib/cf7";
+import {
+  ConsentCheckbox,
+  consentSchema,
+} from "@/components/Shared/ConsentCheckbox";
 
 interface Prices {
   pledge: string | number;
@@ -46,6 +50,7 @@ const schema = z.object({
   username: z.string().min(2, "Укажите имя"),
   rentalPeriod: z.number("Минимум 1 сутки").min(1, "Минимум 1 сутки"),
   userphone: z.string().min(5, "Укажите телефон"),
+  consent: consentSchema,
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -78,7 +83,7 @@ export const RentalCalculatorCard: FC<Props> = ({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { rentalPeriod: 1, username: "", userphone: "" },
+    defaultValues: { rentalPeriod: 1, username: "", userphone: "", consent: true },
     mode: "onChange",
   });
 
@@ -104,6 +109,7 @@ export const RentalCalculatorCard: FC<Props> = ({
       const r = await sendToCF7({
         formId: id,
         values: {
+          consent: values.consent,
           username: values.username,
           userphone: values.userphone,
           rentalPeriod: isTransfer ? 'Трансфер' : `${rentalPeriod}`,
@@ -252,6 +258,8 @@ export const RentalCalculatorCard: FC<Props> = ({
             </div>
           </div>
 
+          <ConsentCheckbox className="text-denim-900" />
+
           <Button
             type="submit"
             className="w-full rounded-xl bg-denim-300 hover:bg-denim-300/80"
@@ -284,11 +292,6 @@ export const RentalCalculatorCard: FC<Props> = ({
               className="hover:bg-[#24A1DE]"
             />
           </div>
-
-          <p className="text-xs text-neutral-500 text-center leading-relaxed mt-3">
-            Нажимая на кнопку "Отправить заявку" Вы соглашаетесь на обработку
-            персональных данных
-          </p>
         </form>
       </Form>
     </div>

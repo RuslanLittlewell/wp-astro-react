@@ -20,6 +20,10 @@ import {
 } from "@/components/ui/form";
 
 import { sendToCF7 } from "@/lib/cf7";
+import {
+  ConsentCheckbox,
+  consentSchema,
+} from "@/components/Shared/ConsentCheckbox";
 import { cn } from "@/lib/utils";
 import IntlTelInput from "intl-tel-input/react";
 import { useResultModalStore } from "@/stores/resultModal";
@@ -29,6 +33,7 @@ const schema = z.object({
   userphone: z
     .string()
     .regex(/^\+?\d[\d\s().-]{6,}$/, "Введите корректный номер телефона"),
+  consent: consentSchema,
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -48,7 +53,7 @@ export const  ContactForm: FC<Props> = ({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { username: "", userphone: "" },
+    defaultValues: { username: "", userphone: "", consent: true },
     mode: "onTouched",
   });
 
@@ -168,6 +173,11 @@ export const  ContactForm: FC<Props> = ({
                   <FormMessage className="text-white" />
                 </FormItem>
               )}
+            />
+
+            <ConsentCheckbox
+              className="text-white"
+              messageClassName="text-white"
             />
 
             <Button

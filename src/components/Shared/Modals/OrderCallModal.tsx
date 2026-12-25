@@ -24,6 +24,10 @@ import { useResultModalStore } from "@/stores/resultModal";
 
 import "intl-tel-input/styles";
 import { sendToCF7 } from "@/lib/cf7";
+import {
+  ConsentCheckbox,
+  consentSchema,
+} from "@/components/Shared/ConsentCheckbox";
 
 export function CallbackModal() {
   const { open, close } = useModalStore();
@@ -31,12 +35,13 @@ export function CallbackModal() {
   const schema = z.object({
     username: z.string().min(2, "Укажите имя"),
     userphone: z.string().min(5, "Укажите телефон"),
+    consent: consentSchema,
   });
   type FormValues = z.infer<typeof schema>;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { username: "", userphone: "" },
+    defaultValues: { username: "", userphone: "", consent: true },
     mode: "onChange",
   });
 
@@ -132,11 +137,8 @@ export function CallbackModal() {
                   </FormItem>
                 )}
               />
+              <ConsentCheckbox className="justify-center text-neutral-500" />
             </form>
-            <p className="text-xs text-neutral-500 text-center leading-relaxed inline-block mt-3">
-              Нажимая на кнопку "Отправить" Вы соглашаетесь на обработку
-              персональных данных
-            </p>
           </Form>
           <DialogFooter>
             <Button

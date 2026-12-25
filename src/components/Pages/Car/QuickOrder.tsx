@@ -21,6 +21,10 @@ import IntlTelInput from "intl-tel-input/react";
 import "intl-tel-input/styles";
 import { useResultModalStore } from "@/stores/resultModal";
 import { sendToCF7 } from "@/lib/cf7";
+import {
+  ConsentCheckbox,
+  consentSchema,
+} from "@/components/Shared/ConsentCheckbox";
 
 interface Prices {
   pledge: string | number;
@@ -48,6 +52,7 @@ const schema = z.object({
   username: z.string().min(2, "Укажите имя"),
   userphone: z.string().min(5, "Укажите телефон"),
   rentalPeriod: z.number("Минимум 1 сутки").min(1, "Минимум 1 сутки"),
+  consent: consentSchema,
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -80,7 +85,7 @@ export const QuickOrder: FC<Props> = ({
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { rentalPeriod: 1, username: "", userphone: "" },
+    defaultValues: { rentalPeriod: 1, username: "", userphone: "", consent: true },
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
@@ -146,6 +151,7 @@ export const QuickOrder: FC<Props> = ({
       const r = await sendToCF7({
         formId: id,
         values: {
+          consent: values.consent,
           username: values.username,
           userphone: values.userphone,
           rentalPeriod: `${rentalPeriod}`,
@@ -380,6 +386,8 @@ export const QuickOrder: FC<Props> = ({
               )}
             </div>
           )}
+
+          <ConsentCheckbox className="text-denim-900" />
 
           <div className="mt-auto sticky bottom-0 -mx-1 px-1 pt-1">
           <Button

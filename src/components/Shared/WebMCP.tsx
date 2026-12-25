@@ -24,13 +24,29 @@ export function WebMCP() {
               type: "string",
               description: "Телефон в международном формате, например +375291234567",
             },
+            consent: {
+              type: "boolean",
+              description:
+                "Клиент принимает условия обработки данных. Передавайте true только после явного согласия клиента.",
+            },
           },
-          required: ["name", "phone"],
+          required: ["name", "phone", "consent"],
         },
-        async execute(input: { name: string; phone: string }) {
+        async execute(input: { name: string; phone: string; consent: boolean }) {
+          if (input.consent !== true) {
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: "Заявка не отправлена: нужно согласие клиента на обработку данных.",
+                },
+              ],
+              isError: true,
+            };
+          }
           const res = await sendToCF7({
             formId: CALLBACK_FORM_ID,
-            values: { username: input.name, userphone: input.phone },
+            values: { username: input.name, userphone: input.phone, consent: true },
           });
           const ok = res.status === "mail_sent";
           return {
