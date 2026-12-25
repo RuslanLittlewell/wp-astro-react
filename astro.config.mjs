@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import tailwind from "@astrojs/tailwind";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 import { imageService } from "@unpic/astro/service";
 
 export default defineConfig({
@@ -18,7 +19,22 @@ export default defineConfig({
   },
   site: "https://car1.by",
   trailingSlash: "always",
-  integrations: [react(), tailwind(), sitemap()],
+  redirects: {
+    "/dolgdolgosrochnaya-arenda-avtomobilej/":
+      "/dolgosrochnaya-arenda-avtomobilej/",
+  },
+  integrations: [
+    react(),
+    tailwind(),
+    sitemap({
+      filter: (page) =>
+        existsSync(
+          fileURLToPath(
+            new URL(`./dist${new URL(page).pathname}index.html`, import.meta.url)
+          )
+        ),
+    }),
+  ],
   server: {
     port: 4321,
     host: true,

@@ -1,0 +1,68 @@
+---
+import SectionTitle from "@/components/Shared/SectionTitle.astro";
+import Container from "@/layouts/Container.astro";
+import { wpFetch } from "@/lib/wp";
+
+const data = await wpFetch(
+  "/wp/v2/posts?per_page=3&orderby=date&order=desc&_fields=id,slug,date,title,excerpt,acf"
+).catch(() => []);
+const posts: any[] = Array.isArray(data) ? data : [];
+
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString("ru-RU", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+---
+
+{
+  posts.length > 0 && (
+    <section class="py-10 lg:py-16 w-full" id="blog">
+      <Container>
+        <SectionTitle title="Последние статьи" />
+        <div class="grid gap-5 md:grid-cols-3">
+          {posts.map((p) => (
+            <article class="overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md">
+              <a href={`/blog/${p.slug}/`} class="group flex h-full flex-col">
+                <div class="relative aspect-[16/10] overflow-hidden bg-gray-100">
+                  {p.acf?.seo?.seo_image && (
+                    <img
+                      src={p.acf.seo.seo_image}
+                      alt={p.title.rendered}
+                      class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <time datetime={p.date} class="text-xs text-gray-500">
+                    {fmt(p.date)}
+                  </time>
+                  <h3 class="mt-1 text-lg font-semibold text-gray-800">
+                    <Fragment set:html={p.title.rendered} />
+                  </h3>
+                  <div class="mt-2 line-clamp-3 text-sm text-gray-500">
+                    <Fragment set:html={p.excerpt?.rendered} />
+                  </div>
+                  <span class="mt-auto pt-3 text-sm font-medium text-denim-300">
+                    Читать далее →
+                  </span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+        <div class="mt-8 text-center">
+          <a
+            href="/blog/"
+            class="inline-block rounded-xl bg-denim-300 px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-denim-300/80"
+          >
+            Все статьи
+          </a>
+        </div>
+      </Container>
+    </section>
+  )
+}

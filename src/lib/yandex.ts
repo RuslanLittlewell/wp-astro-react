@@ -6,8 +6,6 @@ export type YandexRating = {
   url: string;
 };
 
-// У Яндекса нет API рейтинга — берём его из HTML официального виджета отзывов.
-// Если разметка изменится или Яндекс не ответит, возвращаем null и бейдж не выводится.
 export async function fetchYandexRating(attempts = 3): Promise<YandexRating | null> {
   for (let i = 0; i < attempts; i++) {
     try {
@@ -24,7 +22,6 @@ export async function fetchYandexRating(attempts = 3): Promise<YandexRating | nu
         url: `https://yandex.by/maps/org/car1_by/${YANDEX_ORG_ID}/reviews/`,
       };
     } catch {
-      // сетевой сбой — пробуем ещё раз
     }
   }
   console.warn("[yandex-rating] не удалось получить рейтинг, бейдж скрыт");

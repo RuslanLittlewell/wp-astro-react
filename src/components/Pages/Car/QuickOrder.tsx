@@ -191,11 +191,6 @@ export const QuickOrder: FC<Props> = ({
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col flex-1 gap-3 lg:gap-4"
         >
-          {/* Инфо */}
-          {/* <div className="flex gap-2">
-            <FieldRow label="Тариф" value={tier.label} />
-            <FieldRow label="Перепробег" value={String(prices.overrun)} />
-          </div> */}
           <FormField
             name="username"
             control={form.control}
@@ -215,7 +210,6 @@ export const QuickOrder: FC<Props> = ({
               </FormItem>
             )}
           />
-          {/* Телефон */}
           <FormField
             name="userphone"
             control={form.control}
@@ -238,7 +232,7 @@ export const QuickOrder: FC<Props> = ({
                             "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 bg-denim-100 px-4 py-3 lg:py-2 text-base lg:text-base text-denim-800",
                           nationalMode: false,
                           separateDialCode: true,
-                          countrySearch: false, // поле поиска без name ломает валидацию схемы WebMCP
+                          countrySearch: false,
                           loadUtils: () =>
                             import("public/tel-utils.mjs" as any),
                         }}
@@ -251,7 +245,6 @@ export const QuickOrder: FC<Props> = ({
             )}
           />
 
-          {/* Дни */}
           <FormField
             name="rentalPeriod"
             control={form.control}
@@ -298,7 +291,6 @@ export const QuickOrder: FC<Props> = ({
             )}
           />
 
-          {/* Текущая ставка */}
           <div className="mb-2 text-xs lg:text-sm text-denim-300">
             {isIndividual ? (
               <span>
@@ -315,7 +307,6 @@ export const QuickOrder: FC<Props> = ({
 
           <div className="h-px bg-neutral-800" />
 
-          {/* Итого */}
           <div>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-denim-900 text-sm lg:text-base">Итого:</span>
@@ -330,7 +321,6 @@ export const QuickOrder: FC<Props> = ({
             </div>
           </div>
 
-          {/* Тарифы */}
           <div className="hidden md:block">
             <div className="text-denim-400 text-sm mb-1">Тарифы</div>
             {tariffList}
@@ -343,7 +333,6 @@ export const QuickOrder: FC<Props> = ({
             <div className="mt-1">{tariffList}</div>
           </details>
 
-          {/* Условия */}
           {(pledge || overrun) && (
             <div className="grid grid-cols-2 gap-2 text-sm">
               {pledge && (
@@ -361,7 +350,6 @@ export const QuickOrder: FC<Props> = ({
             </div>
           )}
 
-          {/* Характеристики */}
           {(carInfo?.engine ||
             carInfo?.fuel_consumption ||
             carInfo?.transmission) && (

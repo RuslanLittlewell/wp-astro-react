@@ -16,7 +16,6 @@ const stripHtml = (html: string = "") =>
     .replace(/\s+/g, " ")
     .trim();
 
-// Описание: excerpt из WP, если заполнен, иначе первое предложение текста страницы
 const describe = (post: any): string => {
   const excerpt = stripHtml(post.post_excerpt);
   if (excerpt) return excerpt;

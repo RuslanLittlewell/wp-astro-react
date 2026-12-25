@@ -13,10 +13,8 @@ import Container from "@/layouts/Container.astro";
 import ContentLayout from "@/layouts/ContentLayout.astro";
 import { wpFetch } from "@/lib/wp";
 
-// Заголовок и текст редактируются в админке WP: Страницы → слаг "policy"
 const [page] = await wpFetch("/wp/v2/pages?slug=policy&_fields=title,content,acf");
 
-// Страницы нет в WP (черновик / ещё не создана) — не собираем
 if (!page) {
   return new Response(null, { status: 404 });
 }

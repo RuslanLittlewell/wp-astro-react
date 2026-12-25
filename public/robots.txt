@@ -8,7 +8,6 @@ Allow: /tarifs/
 Allow: /blog/
 Allow: /
 
-# AI-краулеры и ассистенты — явно разрешены
 User-agent: GPTBot
 Allow: /
 

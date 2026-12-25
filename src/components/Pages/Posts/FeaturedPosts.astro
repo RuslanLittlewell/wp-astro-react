@@ -3,7 +3,6 @@ const { featured, slugOf, imgOf, fmt, highlights } = Astro.props;
 ---
 
 <section class="grid gap-6 lg:grid-cols-3 mb-6">
-  <!-- Большая карточка слева -->
   <article
     class="group relative overflow-hidden rounded-3xl border bg-white lg:col-span-2"
   >
@@ -43,7 +42,6 @@ const { featured, slugOf, imgOf, fmt, highlights } = Astro.props;
     </div>
   </article>
 
-  <!-- Две компактные карточки справа -->
   <div class="grid gap-6">
     {
       highlights.map((p: any) => (

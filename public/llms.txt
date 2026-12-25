@@ -26,12 +26,8 @@
 - [Аренда авто на неделю](https://car1.by/arenda-avto-na-nedelyu/)
 - [Аренда авто на месяц](https://car1.by/arenda-avto-na-mesyac/)
 - [Аренда авто без водителя](https://car1.by/arenda-avto-bez-voditelya/)
-- [Аренда авто с водителем](https://car1.by/arenda-avto-s-voditelem/)
-- [Аренда авто на свадьбу](https://car1.by/arenda-avto-na-svadbu/)
 - [Каршеринг авто](https://car1.by/karshering-avto/)
-- [Долгосрочная аренда автомобилей](https://car1.by/dolgdolgosrochnaya-arenda-avtomobilej/)
-- [Трансфер в Бресте](https://car1.by/transfer-v-breste/)
-- [Прокат микроавтобусов](https://car1.by/prokat-mikroavtobusov/)
+- [Долгосрочная аренда автомобилей](https://car1.by/dolgosrochnaya-arenda-avtomobilej/)
 
 ## Дополнительно
 

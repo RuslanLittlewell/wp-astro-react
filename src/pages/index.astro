@@ -5,6 +5,7 @@ import ConditionSection from "@/components/Pages/Home/Sections/ConditionSection.
 import FAQ from "@/components/Pages/Home/Sections/FAQ.astro";
 import FormSection from "@/components/Pages/Home/Sections/FormSection.astro";
 import HeroSection from "@/components/Pages/Home/Sections/HeroSection.astro";
+import LatestPosts from "@/components/Pages/Home/Sections/LatestPosts.astro";
 import MapSection from "@/components/Pages/Home/Sections/MapSection.astro";
 import PopularAuto from "@/components/Pages/Home/Sections/PopularAuto.astro";
 import RentFlowSection from "@/components/Pages/Home/Sections/RentFlowSection.astro";
@@ -53,6 +54,7 @@ const jsonLd = [faqSchema(faq?.faq_data)].filter(Boolean);
   <FormSection fields={form_section} />
   <Services fields={services} />
   <ReviewsSection {google} />
+  <LatestPosts />
   <MapSection />
   <FAQ fields={faq} />
   {add_seo_text && <AdditionalSEO fields={add_seo_text} />}

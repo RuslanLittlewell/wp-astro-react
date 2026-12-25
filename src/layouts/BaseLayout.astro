@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import Header from "@/layouts/Header.astro";
 import Footer from "./Footer.astro";
 import Seo from "./Seo.astro";
+import ServiceLinks from "@/components/Shared/ServiceLinks.astro";
 import { wpFetch, getPublishedPageSlugs } from "@/lib/wp";
 import { cn } from "@/lib/utils";
 import { globalSchema } from "@/lib/schema";
@@ -42,6 +43,10 @@ const allLinks = [
         link: "/arenda-avto-na-vyhodnye/",
       },
       {
+        name: "Аренда авто на неделю",
+        link: "/arenda-avto-na-nedelyu/",
+      },
+      {
         name: "Аренда авто на месяц",
         link: "/arenda-avto-na-mesyac/",
       },
@@ -63,7 +68,8 @@ const allLinks = [
       },
       {
         name: "Долгосрочная аренда автомобилей",
-        link: "/dolgdolgosrochnaya-arenda-avtomobilej/",
+        link: "/dolgosrochnaya-arenda-avtomobilej/",
+        wpSlug: "dolgdolgosrochnaya-arenda-avtomobilej",
       },
       {
         name: "Трансфер в Бресте",
@@ -80,8 +86,6 @@ const allLinks = [
   { name: "Контакты", link: "/contacts/" },
 ];
 
-// В «Услугах» показываем только страницы, опубликованные в WP
-// (черновики/удалённые пропускаются при сборке, ссылки на них вели бы на 404).
 const publishedSlugs = await getPublishedPageSlugs();
 const links = publishedSlugs
   ? allLinks.map((item) =>
@@ -89,12 +93,23 @@ const links = publishedSlugs
         ? {
             ...item,
             childs: item.childs.filter((child) =>
-              publishedSlugs.has(child.link.replace(/^\/|\/$/g, ""))
+              publishedSlugs.has(
+                child.wpSlug ?? child.link.replace(/^\/|\/$/g, "")
+              )
             ),
           }
         : item
     )
   : allLinks;
+
+const services = links.flatMap((item) => item.childs ?? []);
+const { pathname } = Astro.url;
+const isPost = /^\/blog\/(?!page\/)[^/]+\/$/.test(pathname);
+const showServices =
+  pathname === "/" || isPost || services.some((s) => s.link === pathname);
+const related = isPost
+  ? [{ name: "Автопарк", link: "/cars/" }, ...services]
+  : services.filter((s) => s.link !== pathname);
 ---
 
 <!doctype html>
@@ -128,6 +143,12 @@ const links = publishedSlugs
     <Header data={acf} {links} />
     <main class="flex-1">
       <slot />
+      {showServices && (
+        <ServiceLinks
+          title={pathname === "/" ? "Услуги аренды авто" : "Смотрите также"}
+          items={related}
+        />
+      )}
     </main>
     <GlobalSheet client:load />
     <WebMCP client:idle />
