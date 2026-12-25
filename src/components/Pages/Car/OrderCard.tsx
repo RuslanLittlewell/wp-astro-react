@@ -84,7 +84,8 @@ export const RentalCalculatorCard: FC<Props> = ({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { rentalPeriod: 1, username: "", userphone: "", consent: true },
-    mode: "onChange",
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   const rentalPeriod = form.watch("rentalPeriod");
@@ -102,6 +103,13 @@ export const RentalCalculatorCard: FC<Props> = ({
   const daily = toNum(prices[tier.key]);
   const isIndividual = tier.key === "more_month";
   const totalWithPledge = !isIndividual ? daily * rentalPeriod : 0;
+
+  const tiers: { key: TierKey; label: string }[] = [
+    { key: "one_day", label: "1–2" },
+    { key: "more_than_week", label: "3–10" },
+    { key: "almost_month", label: "11–29" },
+    { key: "more_month", label: "30+" },
+  ];
 
   const onSubmit: SubmitHandler<FormValues> = async (values: FormValues) => {
     const id = 693;
@@ -133,7 +141,7 @@ export const RentalCalculatorCard: FC<Props> = ({
   return (
     <div
       className={cn(
-        "bg-denim-700/60 border border-white/20 rounded-2xl p-5 shadow-lg backdrop-blur-md",
+        "rounded-2xl border border-gray-200 bg-white p-5 shadow-lg",
         className
       )}
     >
@@ -145,21 +153,32 @@ export const RentalCalculatorCard: FC<Props> = ({
               "Заявка на аренду конкретного автомобиля в Бресте (Car1.by) с расчётом стоимости: имя, телефон и срок аренды в сутках. Менеджер свяжется с клиентом.",
           }}
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-2 lg:space-y-3"
+          className="space-y-3"
         >
+          {!isTransfer && (
+            <div className="flex items-baseline justify-between gap-2 border-b border-gray-200 pb-3">
+              <p className={cn("whitespace-nowrap font-bold leading-9 text-gray-800/90", isIndividual || !daily ? "text-xl" : "text-3xl")}>
+                {isIndividual || !daily ? "Индивидуально" : `${daily} BYN`}
+                {!isIndividual && !!daily && (
+                  <span className="text-base font-normal text-gray-500"> / сутки</span>
+                )}
+              </p>
+              <span className="whitespace-nowrap text-sm text-gray-500">{tier.label}</span>
+            </div>
+          )}
           <FormField
             name="username"
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-denim-400 lg:text-sm">
+                <FormLabel className="text-gray-500 lg:text-sm">
                   Ваше имя
                 </FormLabel>
                 <FormControl>
                   <Input
                     {...field}
                     placeholder="Иван"
-                    className="bg-denim-100 px-4 py-3 text-base lg:text-xl text-denim-800"
+                    className="bg-gray-100 px-4 py-3 text-base text-gray-800/90"
                   />
                 </FormControl>
                 <FormMessage />
@@ -171,7 +190,7 @@ export const RentalCalculatorCard: FC<Props> = ({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-denim-400 lg:text-sm">
+                <FormLabel className="text-gray-500 lg:text-sm">
                   Телефон
                 </FormLabel>
                 <FormControl>
@@ -185,7 +204,7 @@ export const RentalCalculatorCard: FC<Props> = ({
                         initOptions={{
                           initialCountry: "by",
                           containerClass:
-                            "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 md:text-base bg-denim-100 px-4 py-3 text-base lg:text-lg text-denim-800",
+                            "flex w-full rounded-xl border border-input shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 focus-visible:border-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 bg-gray-100 px-4 py-3 text-base text-gray-800/90",
                           nationalMode: false,
                           separateDialCode: true,
                           countrySearch: false,
@@ -207,50 +226,76 @@ export const RentalCalculatorCard: FC<Props> = ({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-denim-400 lg:text-sm">
+                <FormLabel className="text-gray-500 lg:text-sm">
                   Количество суток аренды
                 </FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    {...field}
-                    min={1}
-                    onChange={(e) =>
-                      field.onChange(e.currentTarget.valueAsNumber)
-                    }
-                    className="bg-denim-100 px-4 py-3 text-base lg:text-lg text-denim-800"
-                  />
-                </FormControl>
+                <div className="flex items-stretch gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Меньше суток"
+                    className="h-auto w-12 rounded-xl bg-gray-100 text-xl text-gray-800/90"
+                    disabled={!(field.value > 1)}
+                    onClick={() => field.onChange(Math.max(1, (field.value || 1) - 1))}
+                  >
+                    −
+                  </Button>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      {...field}
+                      min={1}
+                      onChange={(e) => field.onChange(e.currentTarget.valueAsNumber)}
+                      className="flex-1 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none bg-gray-100 px-4 py-3 text-center text-base text-gray-800/90"
+                    />
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label="Больше суток"
+                    className="h-auto w-12 rounded-xl bg-gray-100 text-xl text-gray-800/90"
+                    onClick={() => field.onChange((Number.isFinite(field.value) ? field.value : 0) + 1)}
+                  >
+                    +
+                  </Button>
+                </div>
                 <FormMessage />
               </FormItem>
             )}
           />}
 
-          {!isTransfer && <div className="mb-2 text-xs lg:text-sm text-denim-300">
-            {isIndividual ? (
-              <span>
-                Для аренды на срок более 30 суток действует индивидуальный
-                расчёт.
-              </span>
-            ) : (
-              <span>
-                Текущая ставка:{" "}
-                <b className="text-denim-900">{daily} BYN/сутки</b>
-              </span>
-            )}
-          </div>}
+          {!isTransfer && (
+            <ul className="grid grid-cols-4 gap-1 text-center">
+              {tiers.map((t) => (
+                <li
+                  key={t.key}
+                  className={cn(
+                    "rounded-lg border px-1 py-2",
+                    t.key === tier.key
+                      ? "border-denim-300 bg-denim-300/10"
+                      : "border-gray-200"
+                  )}
+                >
+                  <p className="text-[11px] text-gray-500">{t.label} сут.</p>
+                  <p className="text-sm font-semibold text-gray-800/90">
+                    {t.key === "more_month" || !toNum(prices[t.key])
+                      ? "дог."
+                      : `${toNum(prices[t.key])}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          {!isTransfer && <div className="h-px bg-neutral-800" />}
-          <div className="mb-4">
-            {!isTransfer && <div className="text-denim-900 flex justify-between text-sm">Итого: <span>Тариф: {tier.label}</span></div>}
-            <div className="text-3xl text-end font-semibold tracking-tight">
-              {isIndividual
-                ? "Индивидуальный расчет"
-                : formatBYN(totalWithPledge)}
-            </div>
+          <div className="flex items-baseline justify-between gap-3 border-t border-gray-200 pt-3">
+            {!isTransfer && <span className="text-sm text-gray-500">Итого</span>}
+            <span className={cn("ml-auto font-bold text-gray-800/90", isIndividual ? "text-base" : "text-2xl")}>
+              {isIndividual ? "рассчитаем индивидуально" : formatBYN(totalWithPledge)}
+            </span>
           </div>
 
-          <ConsentCheckbox className="text-denim-900" />
+          <ConsentCheckbox className="text-gray-600" />
 
           <Button
             type="submit"
@@ -315,11 +360,11 @@ function IconButton({
     <a
       href={link}
       className={cn(
-        "bg-gray-800/90 hover:bg-gray-800/50 rounded-xl py-3 flex items-center justify-center gap-2",
+        "group bg-gray-100 rounded-xl py-3 flex items-center justify-center gap-2 transition-colors",
         className
       )}
     >
-      <Icon className="size-5 text-denim-100 fill-current" />
+      <Icon className="size-5 text-gray-800/90 fill-current group-hover:text-white" />
       <span className="sr-only">{label}</span>
     </a>
   );
