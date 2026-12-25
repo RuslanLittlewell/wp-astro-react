@@ -1,0 +1,61 @@
+---
+import MainTitle from "@/components/Shared/MainTitle.astro";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Container from "@/layouts/Container.astro";
+import ContentLayout from "@/layouts/ContentLayout.astro";
+import { wpFetch } from "@/lib/wp";
+
+// Заголовок и текст редактируются в админке WP: Страницы → слаг "policy"
+const [page] = await wpFetch("/wp/v2/pages?slug=policy&_fields=title,content,acf");
+
+// Страницы нет в WP (черновик / ещё не создана) — не собираем
+if (!page) {
+  return new Response(null, { status: 404 });
+}
+
+const seo = page.acf?.seo;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Главная", item: "https://car1.by/" },
+      { "@type": "ListItem", position: 2, name: "Политика конфиденциальности", item: "https://car1.by/policy/" },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  className="scrolled"
+  title={seo?.seo_title || "Политика конфиденциальности — Car1.by"}
+  description={seo?.short_description || "Как Car1.by обрабатывает и защищает персональные данные пользователей сайта."}
+  jsonLd={jsonLd}
+>
+  <Container class="my-24">
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">Главная</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage><Fragment set:html={page.title.rendered} /></BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+    <MainTitle title={page.title.rendered} />
+    <ContentLayout>
+      <Fragment set:html={page.content.rendered} />
+    </ContentLayout>
+  </Container>
+</BaseLayout>

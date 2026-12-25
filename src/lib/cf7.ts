@@ -24,6 +24,7 @@ export async function sendToCF7({
     rentalPeriod?: string;
     car?: string;
     price?: string;
+    consent: boolean;
   };
 }): Promise<Cf7Response> {
   const url = `${WP}contact-form-7/v1/contact-forms/${formId}/feedback`;
@@ -48,6 +49,7 @@ export async function sendToCF7({
   values.rentalPeriod && fd.append("rentalPeriod", values.rentalPeriod);
   values.price && fd.append("price", values.price);
   values.car && fd.append("car", values.car);
+  fd.append("consent", values.consent ? "Да" : "Нет");
 
   const { acf } = await wpFetch("/acf/v3/options/options");
 
@@ -63,6 +65,7 @@ export async function sendToCF7({
     values.car ? `🚘 Авто: ${mdEscape(values.car)}` : "",
     values.rentalPeriod ? `🕒 Дней аренды: ${mdEscape(values.rentalPeriod)}` : "",
     values.price ? `💰 Цена: ${mdEscape(values.price)}` : "",
+    `✅ Согласие на обработку данных: ${values.consent ? "Да" : "Нет"}`,
   ]
     .filter(Boolean)
     .join("\n");
