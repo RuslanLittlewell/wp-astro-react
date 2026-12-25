@@ -48,7 +48,7 @@ const jsonLd = [faqSchema(faq?.faq_data)].filter(Boolean);
 <BaseLayout {title} {keywords} {jsonLd} {description} {image}>
   <HeroSection {hero_block} {image} {google} {yandex} />
   <PopularAuto fields={recomendation_auto} />
-  <AboutSection {status} {about_us} />
+  <AboutSection {status} {about_us} {google} {yandex} />
   <RentFlowSection fields={for_rent} />
   <ConditionSection />
   <FormSection fields={form_section} />

@@ -1,56 +1,83 @@
 ---
-import { EarthIcon } from "@/components/Shared/Icons";
 import SectionTitle from "@/components/Shared/SectionTitle.astro";
 import Container from "@/layouts/Container.astro";
+import type { GoogleReviews } from "@/lib/wp";
+import type { fetchYandexRating } from "@/lib/yandex";
 import { Image } from "astro:assets";
+import { ArrowUpRight, Star } from "lucide-astro";
 
 interface Props {
   about_us: any;
-  status: any;
+  status: { title?: string; description: string }[];
+  google: GoogleReviews | null;
+  yandex: Awaited<ReturnType<typeof fetchYandexRating>>;
 }
 
-interface ItemsProps {
-  title?: string;
-  description: string;
-}
+const { about_us, status, google, yandex } = Astro.props;
 
-const { about_us, status } = Astro.props;
+const accent = (about_us?.heading_accent || "").trim().split(" ");
+const accentWord = accent.pop();
 
-const h3Style = "text-denim-300 font-normal text-4xl md:text-6xl mb-2 md:mb-4";
-const pStyle = "text-denim-900 text-base md:text-xl mb-4 md:mb-0";
+const stats = (status || []).flatMap(({ title = "", description }) => {
+  const star = /рейтинг/i.test(description);
+  const auto = /google/i.test(description) ? google : yandex;
+  const plus = /[>+]/.test(title);
+  const digits = title.replace(/[>+\s]/g, "");
+  const value = digits
+    ? /^\d+$/.test(digits)
+      ? Number(digits).toLocaleString("ru-RU")
+      : digits
+    : star
+      ? auto?.rating.toFixed(1).replace(".", ",")
+      : "";
+
+  return value ? [{ value, plus, star, label: description }] : [];
+});
 ---
 
-<section class="w-full bg-denim-400 py-10 lg:py-16">
-  <Container class="flex flex-col">
-    <SectionTitle title={about_us?.title  || ""} />
-    <div class="w-full grid md:grid-cols-2 gap-10 mb-10">
-      <Image
-        src={about_us?.image}
-        width={800}
-        height={800}
-        alt="about us"
-        fetchpriority="high"
-        decoding="async"
-        loading="lazy"
-        class="w-full h-full object-cover rounded-xl shadow-md hidden md:block"
-      />
+<section class="w-full bg-white py-10 lg:py-16" id="about">
+  <Container class="flex flex-col gap-6 lg:gap-9">
+    <SectionTitle title={about_us?.title || ""} class="!mb-0" />
+    <div class="grid md:grid-cols-2 gap-6 lg:gap-14 items-center">
+      {about_us?.image && (
+        <Image
+          src={about_us.image}
+          width={900}
+          height={600}
+          alt="Прокат авто Car1.by в Бресте"
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full aspect-[3/2] object-cover rounded-2xl"
+        />
+      )}
       <div>
-        <p class="text-denim-900 text-base md:text-xl mb-4 md:mb-0 text-center md:text-left">{about_us?.description || ""}</p>
+        <h3 class="xl:whitespace-nowrap text-2xl lg:text-3xl font-bold leading-tight text-gray-800/90 mb-4 lg:mb-6">
+          {about_us?.heading} {accent.join(" ")} <span class="text-denim-300">{accentWord}</span>
+        </h3>
+        <p class="text-base text-gray-500 mb-6 lg:mb-8">
+          {about_us?.description}
+        </p>
+        <a
+          href="#reviews"
+          class="inline-flex items-center gap-2 rounded-xl bg-gray-800/90 px-8 py-4 font-semibold text-white transition-colors hover:bg-denim-300"
+        >
+          {about_us?.button_text || "Читать отзывы"} <ArrowUpRight class="size-5" />
+        </a>
       </div>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-y-6 md:gap-y-16 w-full">
-      {
-        (status || []).map((i: ItemsProps) => (
-          <div class="self-end text-center md:text-left">
-            {i.title ? (
-              <p class={h3Style}>{i.title}</p>
-            ) : (
-              <EarthIcon className="text-denim-300 w-[60px] mb-4 mx-auto md:mx-0" />
-            )}
-            <h3 class={pStyle}>{i.description || ""}</h3>
-          </div>
-        ))
-      }
-    </div>
+
+    <ul class="grid sm:grid-cols-2 lg:grid-cols-4 gap-y-6 rounded-2xl bg-gray-100 py-4 lg:py-8 lg:divide-x divide-gray-300">
+      {stats.map((s) => (
+        <li class="px-4 py-4 sm:py-0 text-center">
+          <p class="flex items-center justify-center gap-2 text-4xl lg:text-[40px] font-bold text-gray-800/90">
+            <span>
+              {s.value}{s.plus && <span class="text-denim-300">+</span>}
+            </span>
+            {s.star && <Star class="size-8 fill-denim-300 text-denim-300" />}
+          </p>
+          <p class="mt-1 text-base lg:text-xl text-gray-500">{s.label}</p>
+        </li>
+      ))}
+    </ul>
   </Container>
 </section>
