@@ -88,9 +88,9 @@ const seoDescription =
     <Container big>
       <CarSlider images={acf.car.car_images} client:only="react" />
     </Container>
-    <Container class="grid grid-cols-1 md:grid-cols-[70%_1fr] gap-4 mb-10">
+    <Container class="grid grid-cols-1 md:grid-cols-[1fr_360px] gap-4 mb-10 items-start">
       <CarInfo fields={acf} {car} {options} />
-      <RentalCalculatorCard fields={acf} {options} carName={car.title.rendered} client:load />
+      <RentalCalculatorCard fields={acf} {options} carName={car.title.rendered} className="md:sticky md:top-24" client:load />
     </Container>
     <ConditionSection />
     <PopularAuto fields={acf.recomendation_auto} />

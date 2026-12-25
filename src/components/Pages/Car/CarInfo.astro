@@ -1,61 +1,47 @@
 ---
-import { Separator } from "@radix-ui/react-dropdown-menu";
+import { Cog, Fuel, Gauge, Users } from "lucide-astro";
 
 const { fields, car, options } = Astro.props;
 const { car_info } = fields.car;
 
-
+const specs = [
+  { icon: Users, value: car_info.seats, label: "Мест" },
+  { icon: Gauge, value: car_info.engine && `${car_info.engine} л`, label: "Двигатель" },
+  { icon: Fuel, value: car_info.fuel_consumption, label: "Расход" },
+  { icon: Cog, value: car_info.transmission, label: "Коробка" },
+].filter((s) => s.value);
 ---
 
-<div
-  class="text-denim-900 w-full h-auto lg:h-[400px] grid grid-cols-1 lg:grid-cols-[40%_1fr] gap-3 shadow-md bg-denim-700/60 rounded-2xl p-5"
->
-  <div class="space-y-2">
-    <div class="flex gap-1 items-center justify-between">
-      <span class="bg-denim-800 text-white px-3 py-2 rounded-2xl font-thin"
-        >Количество посадочных мест:</span
-      >
-      <span class="px-3 py-2 rounded-2xl">{car_info.seats}</span>
-    </div>
-    <Separator className="h-px bg-white/50" />
-    <div class="flex gap-1 items-center justify-between">
-      <span class="bg-denim-800 text-white px-3 py-2 rounded-2xl font-thin"
-        >Объем двигателя:</span
-      >
-      <span class="px-3 py-2 rounded-2xl">{car_info.engine}</span>
-    </div>
-    <Separator className="h-px bg-white/50" />
-    <div class="flex gap-1 items-center justify-between">
-      <span class="bg-denim-800 text-white px-3 py-2 rounded-2xl font-thin"
-        >Расход топлива:</span
-      >
-      <span class="px-3 py-2 rounded-2xl">{car_info.fuel_consumption}</span>
-    </div>
-    <Separator className="h-px bg-white/50" />
-    <div class="flex gap-1 items-center justify-between">
-      <span class="bg-denim-800 text-white px-3 py-2 rounded-2xl font-thin"
-        >Коробка передач:</span
-      >
-      <span class="px-3 py-2 rounded-2xl">{car_info.transmission}</span>
-    </div>
-    <Separator className="h-px bg-white/50" />
-  </div>
-  <div class="flex flex-col gap-3 md:border-l md:border-white/50 
-           prose-ul:my-4 prose-ul:pl-5 prose-li:my-1
-         prose-li:marker:text-denim-300
-         [&_ul]:list-disc [&_ul]:pl-5
-         [&_ul_ul]:list-[circle] [&_ul_ul]:pl-5
-         [&_ul_ul_ul]:list-[square] [&_ul_ul_ul]:pl-5
-         [&_ol]:list-decimal [&_ol]:pl-5
-         [&_ol_ol]:list-[lower-alpha] [&_ol_ol]:pl-5
-         [&_ol_ol_ol]:list-[lower-roman] [&_ol_ol_ol]:pl-5
-  ">
-    <div class="md:pl-5" set:html={car.content.rendered} />
+<div class="flex flex-col gap-4 self-start w-full">
+  <ul class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    {specs.map(({ icon: Icon, value, label }) => (
+      <li class="rounded-2xl border border-gray-200 bg-white p-4">
+        <Icon class="size-6 text-denim-300 mb-3" />
+        <p class="text-lg font-semibold text-gray-800/90 leading-tight">{value}</p>
+        <p class="text-sm text-gray-500">{label}</p>
+      </li>
+    ))}
+  </ul>
 
-      <Separator className="h-px bg-white/50" />
-      <div class="md:pl-5">
-        <h3 class="mb-3 font-bold text-lg">{options.additional_service.additional_service_title}</h3>
-        <div set:html={options.additional_service.additional_service_items} />
-      </div>
+  <div
+    class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-7 text-base text-gray-600 leading-relaxed
+           [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-gray-800/90 [&_h2]:mb-3
+           [&_h3]:font-semibold [&_h3]:text-gray-800/90 [&_h3]:mb-2
+           [&_p]:mb-3 [&_p:last-child]:mb-0 [&_strong]:text-gray-800/90
+           [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 marker:[&_li]:text-denim-300"
+    set:html={car.content.rendered}
+  />
+
+  <div class="rounded-2xl border border-gray-200 bg-white p-5 lg:p-7">
+    <h3 class="mb-4 text-xl font-semibold text-gray-800/90">
+      {options.additional_service.additional_service_title}
+    </h3>
+    <div
+      class="text-gray-600 [&_ul]:grid [&_ul]:sm:grid-cols-2 [&_ul]:gap-3
+             [&_li]:flex-wrap [&_li]:rounded-xl [&_li]:bg-gray-100 [&_li]:px-4 [&_li]:py-3
+             [&_li]:before:content-['✓'] [&_li]:before:mr-2 [&_li]:before:font-bold [&_li]:before:text-denim-300
+             [&_strong]:text-gray-800/90"
+      set:html={options.additional_service.additional_service_items}
+    />
   </div>
 </div>
